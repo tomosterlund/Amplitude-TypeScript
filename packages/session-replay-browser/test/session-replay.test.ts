@@ -652,6 +652,20 @@ describe('SessionReplay', () => {
       expect(mockLoggerProvider.log).toHaveBeenCalledWith('Using memory for event storage.');
     });
 
+    test('fallback to memory store if indexeddb.open is unavailable', async () => {
+      globalSpy = jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue({
+        ...mockGlobalScope,
+        indexedDB: {} as IDBFactory,
+      });
+      await sessionReplay.init(apiKey, {
+        ...mockOptions,
+        sampleRate: 0.5,
+        storeType: 'idb',
+      }).promise;
+
+      expect(mockLoggerProvider.log).toHaveBeenCalledWith('Using memory for event storage.');
+    });
+
     test('fallback to memory store if no global scope', async () => {
       globalSpy = jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue(undefined);
       await sessionReplay.init(apiKey, {

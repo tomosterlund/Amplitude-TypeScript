@@ -111,6 +111,10 @@ export interface SessionReplayDB extends DBSchema {
 }
 
 export const defineObjectStores = (db: IDBPDatabase<SessionReplayDB>) => {
+  if (!db?.objectStoreNames) {
+    throw new Error('IndexedDB database is unavailable');
+  }
+
   let sequencesStore;
   let currentSequenceStore;
   if (!db.objectStoreNames.contains(currentSequenceKey)) {

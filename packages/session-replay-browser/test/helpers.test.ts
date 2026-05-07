@@ -14,6 +14,7 @@ import {
   getServerUrl,
   getStorageSize,
   isMasked,
+  isIndexedDBAvailable,
   maskFn,
   maskAttributeFn,
   getPageUrl,
@@ -419,6 +420,42 @@ describe('SessionReplayPlugin helpers', () => {
       } as unknown as typeof globalThis);
       const storageSize = await getStorageSize();
       expect(storageSize).toEqual({ totalStorageSize: 0, percentOfQuota: 0, usageDetails: '{"indexedDB":10}' });
+    });
+  });
+
+  describe('isIndexedDBAvailable', () => {
+    test('should return false if global scope is not defined', () => {
+      jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue(undefined);
+
+      expect(isIndexedDBAvailable()).toBe(false);
+    });
+
+    test('should return false if indexedDB.open is not defined', () => {
+      jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue({
+        indexedDB: {} as IDBFactory,
+      } as typeof globalThis);
+
+      expect(isIndexedDBAvailable()).toBe(false);
+    });
+
+    test('should return true if indexedDB.open is defined', () => {
+      jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue({
+        indexedDB: { open: jest.fn() } as unknown as IDBFactory,
+      } as typeof globalThis);
+
+      expect(isIndexedDBAvailable()).toBe(true);
+    });
+
+    test('should return false if indexedDB access throws', () => {
+      const globalScope = {};
+      Object.defineProperty(globalScope, 'indexedDB', {
+        get: () => {
+          throw new Error('indexedDB access failed');
+        },
+      });
+      jest.spyOn(AnalyticsCore, 'getGlobalScope').mockReturnValue(globalScope as typeof globalThis);
+
+      expect(isIndexedDBAvailable()).toBe(false);
     });
   });
 

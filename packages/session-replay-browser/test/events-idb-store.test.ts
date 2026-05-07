@@ -61,6 +61,14 @@ describe('SessionReplayEventsIDBStore', () => {
     });
   });
 
+  describe('defineObjectStores', () => {
+    test('throws if the upgrade event has no database result', () => {
+      expect(() => EventsIDBStore.defineObjectStores(undefined as unknown as IDBPDatabase<SessionReplayDB>)).toThrow(
+        'IndexedDB database is unavailable',
+      );
+    });
+  });
+
   describe('getSequencesToSend', () => {
     test('should fetch all sequences that have not yet been sent to the backend', async () => {
       const eventsStorage = await SessionReplayEventsIDBStore.new('replay', {

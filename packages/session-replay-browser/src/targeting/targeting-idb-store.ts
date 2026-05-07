@@ -21,6 +21,10 @@ export class TargetingIDBStore {
   createStore = async (dbName: string) => {
     return await openDB<SessionReplayTargetingDB>(dbName, 1, {
       upgrade: (db: IDBPDatabase<SessionReplayTargetingDB>) => {
+        if (!db?.objectStoreNames) {
+          throw new Error('IndexedDB database is unavailable');
+        }
+
         if (!db.objectStoreNames.contains('sessionTargetingMatch')) {
           db.createObjectStore('sessionTargetingMatch', {
             keyPath: 'sessionId',

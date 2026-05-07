@@ -234,3 +234,12 @@ export const getDebugConfig = (config: SessionReplayJoinedConfig): SessionReplay
   debugConfig.apiKey = `****${apiKey.substring(apiKey.length - 4)}`;
   return debugConfig;
 };
+
+export const isIndexedDBAvailable = (): boolean => {
+  try {
+    const indexedDB = getGlobalScope()?.indexedDB;
+    return !!indexedDB && typeof indexedDB.open === 'function';
+  } catch {
+    return false;
+  }
+};
